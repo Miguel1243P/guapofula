@@ -1,0 +1,1 @@
+{"name":"peleas-callejeras","version":"6.0.0","description":"Peleas callejeras 1vs1 con espectadores (servidor autoritativo, sin dependencias)","main":"server/server.js","scripts":{"start":"node server/server.js","build":"node tools/build.js","test":"node tests/test_server.js"},"engines":{"node":">=18"}}

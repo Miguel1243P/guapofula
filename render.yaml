@@ -1,0 +1,9 @@
+# Blueprint opcional de Render (https://render.com): "New + → Blueprint" y elige tu repositorio.
+services:
+  - type: web
+    name: peleas-callejeras
+    runtime: node
+    plan: free
+    buildCommand: echo "sin dependencias que instalar"
+    startCommand: node server/server.js
+    healthCheckPath: /health

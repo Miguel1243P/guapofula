@@ -1,0 +1,92 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="data:,"><title>Peleas callejeras · online</title>
+<style>
+:root{--pn:rgba(10,14,22,.82);--fg:#eef2f8}
+html,body{margin:0;height:100%;overflow:hidden;background:#20283a;font:12px/1.35 system-ui,sans-serif;color:var(--fg);touch-action:none;user-select:none;-webkit-user-select:none}
+canvas{display:block;width:100%;height:100%}
+.p{position:fixed;background:var(--pn);border-radius:8px;padding:6px 8px}
+#hud{left:8px;top:calc(env(safe-area-inset-top,0px) + 70px);white-space:pre;max-width:90vw;max-height:60vh;overflow:auto;z-index:5}
+#hud:empty{display:none}
+#bars{left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 6px);display:flex;gap:10px;width:min(560px,78vw);padding:5px 8px}
+.pl{flex:1;min-width:0}.pl b{font-size:11px}.pl span{font-size:11px;float:right;opacity:.85}.pl span.w{color:#ffcf5a;opacity:1}
+.bar{height:8px;background:#0006;border-radius:4px;margin-top:3px;overflow:hidden}.bar i{display:block;height:100%;width:100%}
+.bar:nth-of-type(1) i{background:#42d17a}.bar.f i{background:#ffb02e;width:0}.bar.g i{background:#5aa7ff}.bar.g{height:4px}
+#bt{right:8px;top:calc(env(safe-area-inset-top,0px) + 6px);display:flex;gap:4px;flex-direction:column}
+button{background:#2d3b55;color:var(--fg);border:0;border-radius:10px;padding:6px 8px;font:inherit;min-width:84px}
+button.on,button:active{background:#2f8f5b}
+#act{right:calc(env(safe-area-inset-right,0px) + 10px);bottom:calc(env(safe-area-inset-bottom,0px) + 14px);display:grid;grid-template-columns:auto auto;gap:10px;background:none;padding:0}
+#act button{width:74px;height:74px;border-radius:50%;font-size:26px;line-height:1;padding:0;min-width:0;background:#2d3b55cc;touch-action:none}
+#act small{display:block;font-size:10px;margin-top:2px}
+#jb{position:fixed;width:90px;height:90px;margin:-45px 0 0 -45px;border:2px solid #fff6;border-radius:50%;display:none;pointer-events:none}
+#jk{position:absolute;width:36px;height:36px;left:27px;top:27px;border-radius:50%;background:#fff8}
+#hint{left:8px;bottom:calc(env(safe-area-inset-bottom,0px) + 8px);opacity:.85;max-width:44vw;font-size:10px}
+#fx{position:fixed;left:50%;top:26%;transform:translateX(-50%);font:900 34px system-ui;color:#ffe066;text-shadow:0 2px 0 #000,0 0 12px #000a;pointer-events:none;white-space:nowrap}
+#toast{position:fixed;left:50%;top:34%;transform:translateX(-50%);font:700 14px system-ui;color:#fff;background:#000b;border-radius:8px;padding:4px 10px;pointer-events:none;display:none;white-space:nowrap;z-index:6}
+.it{font-size:10px;opacity:.92;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#act button.s{width:58px;height:58px;font-size:20px}
+#sp{left:8px;bottom:calc(env(safe-area-inset-bottom,0px) + 72px);display:flex;gap:6px;align-items:flex-end;flex-wrap:wrap;max-width:62vw}
+#sp button{min-width:0;width:56px;height:56px;font-size:22px;padding:0;line-height:1.1}
+#sp button small{display:block;font-size:10px}#sp button.cd{opacity:.4}
+#spi{font-size:10px;width:100%;opacity:.9}
+#bub{position:fixed;inset:0;pointer-events:none;z-index:3;overflow:hidden}
+.bb{position:fixed;transform:translate(-50%,-100%);font:700 11px system-ui;color:#fff;text-shadow:0 1px 2px #000,0 0 4px #000;white-space:nowrap;text-align:center;display:none}.bb .em{display:block;font-size:22px;line-height:1;min-height:0}
+#spa{position:fixed;right:calc(env(safe-area-inset-right,0px) + 10px);bottom:calc(env(safe-area-inset-bottom,0px) + 14px);display:none;grid-template-columns:auto auto auto;gap:8px;background:none;padding:0}
+#spa button{width:62px;height:62px;border-radius:50%;font-size:24px;line-height:1;padding:0;min-width:0;background:#2d3b55cc}#spa small{display:block;font-size:9px;margin-top:2px}
+body.spec #act{display:none}body.spec #spa{display:grid}
+#lobby{position:fixed;inset:0;z-index:20;display:none;align-items:flex-start;justify-content:center;overflow:auto;background:linear-gradient(160deg,#1b2233,#2a2540 60%,#3a2a2a);padding:14px;box-sizing:border-box}
+#lobby .card{width:100%;max-width:420px;background:#0008;border:1px solid #fff3;border-radius:16px;padding:16px;margin:auto;display:flex;flex-direction:column;gap:10px;color:#fff;font:15px system-ui}
+#lobby .card.wide{max-width:560px}#lobby h1{margin:0;font-size:26px}#lobby .sub{margin:0;opacity:.75;font-size:13px}#lobby label{font-size:12px;opacity:.8;margin-top:4px}
+#lobby input{font:600 16px system-ui;padding:12px;border-radius:10px;border:1px solid #fff4;background:#fff1;color:#fff;min-width:0;width:100%;box-sizing:border-box}
+#lobby button{font:700 15px system-ui;padding:12px;border-radius:12px;border:0;background:#3b4a6b;color:#fff;cursor:pointer;min-height:44px}#lobby button.big{background:#d9582b;font-size:17px;min-height:52px}#lobby button.go{background:#2fa84f}#lobby button:disabled{opacity:.4}
+#lobby .row{display:flex;gap:8px}#lobby .bad{background:#7a1f1f;border-radius:10px;padding:8px 10px;font-size:13px}#lobby .code{background:#fff;color:#111;border-radius:8px;padding:0 10px;letter-spacing:6px;font-family:monospace}
+#lobby .sw{display:flex;gap:8px;flex-wrap:wrap}#lobby .swb{width:42px;height:42px;min-height:0!important;padding:0!important;border-radius:50%!important;border:3px solid transparent!important}#lobby .swb.on{border-color:#fff!important}
+#lobby .list{display:flex;flex-direction:column;gap:6px}#lobby .pl{display:flex;align-items:center;gap:8px;background:#fff1;border-radius:10px;padding:6px 10px;min-height:36px}#lobby .pl.me{outline:2px solid #ffd54a}#lobby .pl.empty{opacity:.35}
+#lobby .dot{width:16px;height:16px;border-radius:50%;display:inline-block;flex:none;margin-right:4px}#lobby .tag{font-style:normal;font-size:11px;border-radius:8px;padding:2px 7px;background:#fff2}#lobby .tag.h{background:#b8860b}#lobby .tag.f{background:#a33}#lobby .tag.s{background:#345}
+#lobby .acts{margin-left:auto;display:flex;gap:6px}#lobby .acts button{min-height:36px;padding:4px 10px}
+#lobby .vs{display:flex;align-items:center;justify-content:space-around;gap:8px;font-size:18px}#lobby .slot{flex:1;text-align:center;background:#fff1;border:2px dashed #fff4;border-radius:12px;padding:12px 6px;font-weight:700}
+body.menu #bars,body.menu #act,body.menu #sp,body.menu #spa,body.menu #hint,body.menu #bt,body.menu #bub{display:none!important}
+body.fighter #sp,body.fighter #spa{display:none!important}body.spec:not(.menu) #act{display:none}
+#res{position:fixed;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;gap:10px;background:#000a;z-index:4}
+#res h1{margin:0;font-size:34px}#res button{font-size:18px;padding:12px 26px;background:#2f8f5b}
+</style></head><body class="menu">
+<canvas id="c"></canvas>
+<div id="bars" class="p">
+ <div class="pl"><b style="color:#ff7a7a">J1</b><span id="s0">Normal</span><div class="bar"><i id="e0"></i></div><div class="bar f"><i id="f0"></i></div><div class="bar g"><i id="g0"></i></div><div class="it" id="i0"></div></div>
+ <div class="pl"><b style="color:#7aa2ff">J2</b><span id="s1">Normal</span><div class="bar"><i id="e1"></i></div><div class="bar f"><i id="f1"></i></div><div class="bar g"><i id="g1"></i></div><div class="it" id="i1"></div></div>
+</div>
+<div id="lobby"></div>
+<div id="hud" class="p">Cargando…</div>
+<div id="bt" class="p"><button id="bR">Correr</button><button id="bB">J2: Manual</button><button id="bM">Modo: Combatiente</button><button id="bX">Reiniciar</button><button id="bT">Autotest</button></div>
+<div id="act" class="p"><button id="ap">👊<small>Golpe</small></button><button id="ak">🦵<small>Patada</small></button><button id="ab">🛡️<small>Bloq.</small></button><button id="ad">💨<small>Esquiva</small></button><button id="ae" class="s">✋<small>Recoger</small></button><button id="aq" class="s">🔄<small>Cambiar</small></button><button id="ag" class="s">⬇️<small>Soltar</small></button></div>
+<div id="sp" class="p"><button data-i="barro">🟤<small></small></button><button data-i="trapo">🧻<small></small></button><button data-i="botella">🍾<small></small></button><button data-i="cono">🔶<small></small></button><button id="stg">🎯<small id="tgt">J1</small></button><div id="spi"></div></div>
+<div id="toast"></div>
+<div id="bub"></div>
+<div id="spa" class="p"><button data-a="cheer">🙌<small>Animar J</small></button><button data-a="boo">👎<small>Abuchear K</small></button><button data-a="taunt">😜<small>Provocar L</small></button><button data-a="clap">👏<small>Aplaudir I</small></button><button data-a="point">👉<small>Señalar U</small></button><button data-a="shout">📢<small>Gritar O</small></button><button data-a="highfive">🤚<small>Choca H</small></button></div>
+<div id="jb"><div id="jk"></div></div>
+<div id="hint" class="p">Verde: resistencia · naranja: fatiga · azul: guardia. J1: WASD, J golpe, K patada, L bloquear, I esquiva, E recoger, Q cambiar, G soltar · J2: flechas, 7/8/9/0, 4/5/6. P: cambiar a MODO ESPECTADOR (WASD mueves a «Tú», J/K/L/I/U/O/H gestos; Shift correr; Z/X/C/V lanzar, Y objetivo). El resto de espectadores son jugadores simulados de prueba. Círculos amarillos = recogibles.</div>
+<div id="fx"></div>
+<div id="res"><h1 id="rt"></h1><div id="rd"></div><button id="rm">Revancha</button></div>
+<script>window.addEventListener("error",function(e){var d=document.getElementById("hud");if(d){d.style.display="block";d.textContent="ERROR: "+(e.message||(e.target&&e.target.src)||"carga")}},true)</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+<script src="assets/character_b64.js"></script>
+<script src="src/gen/data.js"></script>
+<script src="src/core/GaitCore.js"></script>
+<script src="src/core/ArenaSystem.js"></script>
+<script src="src/combat/CombatSystem.js"></script>
+<script src="src/player/CombatPose.js"></script>
+<script src="src/player/Fighter.js"></script>
+<script src="src/player/SpectatorPose.js"></script>
+<script src="src/world/InventorySystem.js"></script>
+<script src="src/world/ObjectSystem.js"></script>
+<script src="src/world/ObjectView.js"></script>
+<script src="src/world/ObjectSelfTest.js"></script>
+<script src="src/world/SpectatorSystem.js"></script>
+<script src="src/world/SpectatorSelfTest.js"></script>
+<script src="src/world/ArenaView.js"></script>
+<script src="src/core/MoveSim.js"></script>
+<script>window.NO_AUTOSTART=true</script>
+<script src="src/main.js"></script>
+<script src="src/net/OnlineClient.js"></script>
+</body></html>

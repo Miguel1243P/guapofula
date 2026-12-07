@@ -1,0 +1,186 @@
+{
+  "_doc": "Parámetros de juego configurables (el servidor de la Etapa 6 leerá este mismo archivo). Tiempos en segundos, distancias en metros.",
+  "world": {
+    "maxObjects": 14,
+    "gravity": 9.8,
+    "barrierTop": 1.25,
+    "restitution": 0.35,
+    "friction": 0.6,
+    "pickupRadius": 0.95,
+    "pickupDelay": 0.35,
+    "dropPickupDelay": 0.8,
+    "actionLock": 0.3,
+    "outsideLifetime": 3,
+    "fighterRadius": 0.34,
+    "fighterHeight": 1.85,
+    "throwOriginHeight": 1.55,
+    "targetHeight": 1.15,
+    "minThrowDistance": 1.0,
+    "maxVy": 12,
+    "decalTime": 10,
+    "maxDecals": 24
+  },
+  "spectator": {
+    "inventoryCapacity": 10,
+    "throwCooldown": 1.2,
+    "maxInFlight": 2,
+    "startItems": {
+      "barro": 3,
+      "trapo": 2,
+      "botella": 1,
+      "cono": 1
+    },
+    "refill": {
+      "enabled": false,
+      "every": 25,
+      "item": "barro",
+      "stockCap": 3
+    },
+    "maxSpectators": 6,
+    "maxSpeed": 4.2,
+    "stepSlack": 0.2,
+    "minDist": 0.62,
+    "spawnRadius": 6.3,
+    "propPad": 0.3,
+    "highfiveRange": 1.7,
+    "demoBots": 3,
+    "actionCooldown": 0.5,
+    "actions": {
+      "cheer": {
+        "label": "Animar",
+        "emoji": "🙌",
+        "dur": 2.2,
+        "cd": 1.5
+      },
+      "boo": {
+        "label": "Abuchear",
+        "emoji": "👎",
+        "dur": 2.2,
+        "cd": 1.5
+      },
+      "taunt": {
+        "label": "Provocar",
+        "emoji": "😜",
+        "dur": 2.0,
+        "cd": 2.0
+      },
+      "clap": {
+        "label": "Aplaudir",
+        "emoji": "👏",
+        "dur": 2.5,
+        "cd": 1.5
+      },
+      "point": {
+        "label": "Señalar",
+        "emoji": "👉",
+        "dur": 1.6,
+        "cd": 1.5
+      },
+      "shout": {
+        "label": "Gritar",
+        "emoji": "📢",
+        "dur": 1.8,
+        "cd": 2.0
+      },
+      "highfive": {
+        "label": "Chocar los cinco",
+        "emoji": "🤚",
+        "dur": 1.2,
+        "cd": 2.0,
+        "needsTarget": true
+      }
+    },
+    "reactions": {
+      "gasp": {
+        "emoji": "😱",
+        "dur": 0.9
+      },
+      "shock": {
+        "emoji": "😵",
+        "dur": 1.6
+      },
+      "cheer": {
+        "emoji": "🙌",
+        "dur": 1.6
+      },
+      "chance": {
+        "hit": 0.35,
+        "heavy": 0.7,
+        "knockdown": 1.0,
+        "ko": 1.0,
+        "stain": 0.5
+      }
+    },
+    "tints": [
+      16764104,
+      13165823,
+      13565900,
+      16772778,
+      13434879,
+      16757440
+    ]
+  },
+  "combat": {
+    "thrownFloor": 20,
+    "stainTime": 12,
+    "clothTime": 8,
+    "maxStains": 4,
+    "carry": 2
+  },
+  "scenery": {
+    "pickups": [
+      {
+        "item": "palo",
+        "x": -3.2,
+        "z": 3.2
+      },
+      {
+        "item": "botella",
+        "x": 3.2,
+        "z": -3.2
+      },
+      {
+        "item": "cuchillo",
+        "x": -3.2,
+        "z": -3.2
+      },
+      {
+        "item": "machete",
+        "x": 3.2,
+        "z": 3.2
+      }
+    ],
+    "props": [
+      {
+        "prop": "barril",
+        "x": -8.2,
+        "z": 6.0
+      },
+      {
+        "prop": "barril",
+        "x": -7.2,
+        "z": 6.8
+      },
+      {
+        "prop": "caja",
+        "x": 8.0,
+        "z": -6.2
+      },
+      {
+        "prop": "caja",
+        "x": 8.9,
+        "z": -5.3
+      },
+      {
+        "prop": "barril",
+        "x": 6.5,
+        "z": 8.2
+      },
+      {
+        "prop": "caja",
+        "x": -7.0,
+        "z": -8.0
+      }
+    ]
+  }
+}

@@ -1,0 +1,31 @@
+const fs=require('fs'),assert=require('assert');
+const E=require('./_env.js')({local:true}),{sb,els,fire,frames,errors}=E;
+let ok=0,fail=0;const t=(n,f)=>{try{f();console.log('OK   ',n);ok++}catch(e){console.log('FALLA',n,'->',e.message);fail++;process.exitCode=1}};
+(async()=>{await new Promise(r=>setImmediate(r));await new Promise(r=>setImmediate(r));
+  const sf=sb.__sf;if(sf)sf.simCfg.throw=false,sf.simCfg.act=true;t('el juego arranca (main.js) sin errores y expone el estado',()=>{assert(sf,'sin __sf');assert(!/ERROR/.test(els.hud.textContent),els.hud.textContent);assert.strictEqual(errors.length,0,errors.join('|'))});
+  if(!sf)return;frames(120);
+  t('120 fotogramas: sin errores y con 4 objetos de escenario en el ring',()=>{assert(!/ERROR/.test(els.hud.textContent),els.hud.textContent);assert.strictEqual(sf.world.objs.size,4)});
+  t('J1 recoge el palo con la tecla E',()=>{sf.F[0].x=-3.0;sf.F[0].z=3.0;frames(2);fire('keydown',{key:'e'});frames(2);assert(sf.C[0].item&&sf.C[0].item.id==='palo',JSON.stringify(sf.C[0].item));assert(sf.dress[0].mount.children.length===1,'la vista no montó el objeto en la mano')});
+  t('J1 golpea con el palo (tecla J) y el objeto se desgasta',()=>{sf.bot.cd=99;sf.F[1].x=sf.F[0].x+1.0;sf.F[1].z=sf.F[0].z;sf.F[1].kx=sf.F[1].kz=0;const d0=sf.C[0].item.dur;frames(30);fire('keydown',{key:'j'});frames(80);assert(sf.C[0].item&&sf.C[0].item.dur<d0||sf.C[1].end<100,'dur '+(sf.C[0].item&&sf.C[0].item.dur)+' end '+sf.C[1].end)});
+  t('J1 cambia (Q) y suelta (G) objetos',()=>{sf.C[0].lock=0;sf.C[0].stow={id:'botella',dur:1};fire('keydown',{key:'q'});frames(30);assert(sf.C[0].item&&sf.C[0].item.id==='botella'&&sf.C[0].stow.id==='palo');fire('keydown',{key:'g'});frames(30);assert(sf.C[0].item&&sf.C[0].item.id==='palo'&&!sf.C[0].stow);assert([...sf.world.objs.values()].some(o=>o.item==='botella'))});
+  t('el espectador simulado lanza un barro (tecla Z): sale, impacta y mancha, y la vista dibuja la mancha',()=>{sf.rematch();sf.bot.cd=99;sf.tgt=0;frames(5);let stained=0;for(let i=0;i<8&&!stained;i++){sf.invs.get('s1').readyAt=0;sf.invs.get('s1').add('barro',1);fire('keydown',{key:'z'});frames(70);stained=sf.C[0].stains.length}
+    assert(stained>0,'sin mancha');assert(sf.dress[0].st.size>0,'la vista no creó la mancha');frames(60*13);assert.strictEqual(sf.C[0].stains.length,0)});
+  t('límite del espectador: las existencias bajan y la espera bloquea lanzar sin pausa',()=>{sf.rematch();const inv=sf.invs.get('s1'),b=inv.count('barro');fire('keydown',{key:'z'});fire('keydown',{key:'z'});assert.strictEqual(inv.count('barro'),b-1)});
+  t('autotest interno del navegador (lógica + vista) pasa completo',()=>{sb.runSelfTest();const a=sb.__autotest;assert(a&&a.ok,(a&&a.lines.filter(l=>l.startsWith('FALLA')).join('\n'))||'sin resultado')});
+  t('tras todo: sin errores de consola y sin ERROR en pantalla; el bucle de render sigue vivo',()=>{frames(60);assert(!/^ERROR/.test(els.hud.textContent)||/AUTOTEST/.test(els.hud.textContent),els.hud.textContent.slice(0,100));assert.strictEqual(errors.length,0,errors.join('|'))});
+  t('el bot recoge un arma por sí solo cuando está lejos del rival',()=>{sf.rematch();sf.bot.cd=99;if(!sf.bot)throw new Error('bot');els.bB.onclick&&0;sf.F[1].x=3.2;sf.F[1].z=2.4;sf.F[0].x=-3.5;sf.F[0].z=-1;frames(2);
+    // activa el modo bot si no lo está
+    if(!els.bB.classList.contains('on'))els.bB.onclick();frames(60*5);assert(sf.C[1].item,'el bot no recogió nada')});
+  t('hay 4 espectadores con personaje (1 jugador + 3 simulados), todos fuera del ring',()=>{assert.strictEqual(sf.specs.count(),4);assert.strictEqual(sf.SF.size,4);for(const s of sf.specs.list()){assert(!(Math.abs(s.x)<=4.35&&Math.abs(s.z)<=4.35),s.id+' dentro')}});
+  t('modo espectador (P): el jugador mueve a «Tú» y J1 pasa a ser bot',()=>{sf.rematch();fire('keydown',{key:'p'});assert.strictEqual(sf.st.spec,true);const p0=sf.specs.get('s1'),x0=p0.x,z0=p0.z;fire('keydown',{key:'w'});frames(90);fire('keyup',{key:'w'});assert(Math.hypot(p0.x-x0,p0.z-z0)>.3,'no se movió')});
+  t('empujar «Tú» contra el ring durante 6 s no lo mete dentro (barrera sólida)',()=>{const p0=sf.specs.get('s1');const f=sf.SF.get('s1');
+    for(let k=0;k<4;k++){const dir=[[1,0],[-1,0],[0,1],[0,-1]][k];p0.x=-dir[0]*6;p0.z=-dir[1]*6;f.x=p0.x;f.z=p0.z;
+      for(let i=0;i<180;i++){f.vx=dir[0]*3.4;f.vz=dir[1]*3.4;frames(1);assert(!(Math.abs(p0.x)<=4.3&&Math.abs(p0.z)<=4.3),'dentro en '+i+' '+p0.x+','+p0.z)}}});
+  t('gestos del jugador (J=animar) se sincronizan como estado y se dibuja la pose',()=>{frames(200);fire('keydown',{key:'j'});frames(10);const s1=sf.specs.get('s1');assert(s1.act&&s1.act.name==='cheer',JSON.stringify(s1.act));assert(sf.SF.get('s1').sp&&sf.SF.get('s1').sp.act==='cheer')});
+  t('en modo espectador las teclas de combatiente no mueven a J1 (K no patea) y los lanzamientos salen de su posición',()=>{sf.bots[0].cd=99;sf.bots[0].q=[];sf.C[0].q=null;fire('keydown',{key:'k'});assert.strictEqual(sf.C[0].q,null,'la tecla K encoló una patada de J1 en modo espectador');
+    sf.invs.get('s1').readyAt=0;sf.tgt=1;const n=sf.world.objs.size;fire('keydown',{key:'c'});frames(2);const o=[...sf.world.objs.values()].find(o=>o.by==='s1');assert(o,'no salió el objeto');assert(Math.hypot(o.x-sf.specs.get('s1').x,o.z-sf.specs.get('s1').z)<2)});
+  t('espectadores simulados: tras 20 s hacen gestos por sí solos y reaccionan a un derribo',()=>{sf.setMode(false);sf.rematch();frames(60*20);const acted=sf.specs.list().filter(s=>s.id!=='s1').some(s=>s.act||Object.values(s.cd).some(v=>v>0));assert(acted,'ningún gesto');
+    sf.specs.list().forEach(s=>s.act=null);sf.C[1].end=30;sf.C[1].stun=70;sf.C[0].press('punch');sf.C[0].press('punch');frames(5);sf.match.events.push({t:'knockdown',to:1});sf.specs.react([{t:'knockdown',to:1}]);assert(sf.specs.list().some(s=>s.act),'sin reacción')});
+  t('el autotest ampliado (con espectadores) pasa',()=>{sb.runSelfTest();const a=sb.__autotest;assert(a&&a.ok,(a&&a.lines.filter(l=>l.startsWith('FALLA')).join('\n')))});
+  t('sin errores de consola al final',()=>{frames(60);assert.strictEqual(errors.length,0,errors.join('|'))});
+  console.log(`\n${ok} OK, ${fail} fallos`)})();
